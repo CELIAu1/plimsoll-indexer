@@ -117,6 +117,8 @@ func Decode(e protocol.EventInfo) (any, error) {
 
 	d := decoder{topics: topics}
 	switch name {
+	case EventReportDisputed, EventDisputeResolved:
+		return d.dispute(name, meta, value)
 	case EventAssetListed:
 		f := d.fields(value)
 		out := AssetListed{Meta: meta, SAC: d.topicAddr(1)}

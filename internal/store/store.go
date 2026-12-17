@@ -419,6 +419,10 @@ func applyEvent(ctx context.Context, tx pgx.Tx, ev any) (bool, error) {
 	var tag pgconn.CommandTag
 	var err error
 	switch e := ev.(type) {
+	case soroban.ReportDisputed:
+		tag, err = applyReportDisputed(ctx, tx, e)
+	case soroban.DisputeResolved:
+		tag, err = applyDisputeResolved(ctx, tx, e)
 	case soroban.AssetListed:
 		tag, err = tx.Exec(ctx, `
 			INSERT INTO assets (sac, code, issuer, listed_ledger, listed_at, event_id)

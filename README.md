@@ -101,6 +101,9 @@ are, so it is safe on a live database, and on an empty one that holds only
 `raw_events` it rebuilds `assets`, `supply_snapshots`, `reserve_reports` and
 `reporters`. The ingest cursor is not touched.
 
+Run it once after upgrading to a version that reads more events. Disputes, for
+example, were kept only in `raw_events` before the indexer decoded them.
+
 ### Replaying a ledger range
 
 Re-ingest a range from the RPC without deleting anything. Rows are keyed by
@@ -156,6 +159,7 @@ progress logs to estimate the full range.
 | `GET /v1/reporters` | Active registered reporters |
 | `GET /v1/reporters?tier=auditor_signed&active=true&sort=score&order=desc&limit=100&offset=0` | Every registered reporter, active or revoked unless `active` is given, with the strongest reserve-report tier they have posted, their asset and report counts, and the registry's nullable `reputation_score` and `expires_at`. Sorts by `name`, `address`, `tier`, `score`, `expiry` or `updated_at`; pages with `next_offset`. |
 | `GET /v1/reporters?include_deleted=true` | Registered reporters. De-registered reporters are soft-deleted and left out unless `include_deleted=true`, which also reports their `deleted_at` |
+| `GET /v1/reporters/{address}/stake-lock` | Whether open disputes hold the reporter's stake (`locked`), the first ledger at which none of them does (`unlock_ledger`, `null` when not locked) and the disputes themselves, as indexed up to `as_of_ledger`. `404` for an unknown reporter |
 | `GET /v1/issuers?limit=50&covered=true&cursor=<opaque>` | Issuers derived from the listed assets, most assets first, each with its assets and their live coverage. `covered=true` keeps only issuers whose assets all carry a live figure at 100% or more (default limit 50, maximum 200). |
 | `GET /v1/changelog` | Breaking API changes per released version, newest first |
 | `GET /v1/breakdowns/{hash}` | Exact bytes of a supply breakdown that backs an on-chain snapshot |

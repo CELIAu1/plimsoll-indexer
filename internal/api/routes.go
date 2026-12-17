@@ -227,6 +227,37 @@ responses:
 		},
 		{
 			Method:  "GET",
+			Pattern: "/v1/reporters/{address}/stake-lock",
+			Handle:  (*Server).stakeLock,
+			Doc: `
+summary: Get whether open disputes hold a reporter's stake, and until when
+description: >
+  A reporter's stake is locked while a watcher's dispute on one of their
+  reports is open and its hold has not ended. unlock_ledger is the first ledger
+  at which no current dispute holds it; it comes sooner if the disputes are
+  resolved. Derived from the coverage ledger's dispute events as indexed up to
+  as_of_ledger.
+operationId: getReporterStakeLock
+parameters:
+  - $ref: '#/components/parameters/ReporterAddress'
+responses:
+  '200':
+    description: Stake lock status
+    content:
+      application/json:
+        schema:
+          $ref: '#/components/schemas/StakeLock'
+  '400':
+    $ref: '#/components/responses/InvalidRequest'
+  '404':
+    description: No reporter with this address is indexed
+    content:
+      application/json:
+        schema:
+          $ref: '#/components/schemas/ErrorResponse'`,
+		},
+		{
+			Method:  "GET",
 			Pattern: "/v1/breakdowns/{hash}",
 			Handle:  (*Server).breakdown,
 			Doc: `

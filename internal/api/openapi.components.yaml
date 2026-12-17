@@ -35,6 +35,14 @@ parameters:
       minimum: 1
       maximum: 1000
       default: 100
+  ReporterAddress:
+    name: address
+    in: path
+    required: true
+    description: Stellar account (G...) or contract (C...) address of a reporter
+    schema:
+      type: string
+      pattern: '^[GC][A-Z2-7]{55}$'
   BreakdownHash:
     name: hash
     in: path
@@ -92,6 +100,43 @@ schemas:
       - horizon_url
       - coverage_ledger_id
       - reporter_registry_id
+  StakeLock:
+    type: object
+    properties:
+      address:
+        type: string
+      locked:
+        type: boolean
+      unlock_ledger:
+        type: [integer, "null"]
+        description: First ledger at which no current dispute holds the stake; null when it is not locked
+      as_of_ledger:
+        type: integer
+        description: Ledger up to which dispute events are indexed
+      disputes:
+        type: array
+        description: The disputes holding the stake, longest hold first
+        items:
+          type: object
+          properties:
+            sac:
+              type: string
+            report_as_of:
+              type: string
+              format: date-time
+            disputer:
+              type: string
+            hold_until_ledger:
+              type: integer
+            opened_ledger:
+              type: integer
+            opened_at:
+              type: string
+              format: date-time
+            tx_hash:
+              type: string
+          required: [sac, report_as_of, disputer, hold_until_ledger, opened_ledger, opened_at, tx_hash]
+    required: [address, locked, unlock_ledger, as_of_ledger, disputes]
   Supply:
     type: object
     properties:
