@@ -104,6 +104,17 @@ are, so it is safe on a live database, and on an empty one that holds only
 Run it once after upgrading to a version that reads more events. Disputes, for
 example, were kept only in `raw_events` before the indexer decoded them.
 
+### Reporter anchors
+
+Within about a minute of indexing a registration, the indexer checks that the
+reporter's account and a domain name each other: the account's on-chain
+`home_domain` points at the domain, and `ACCOUNTS` in the domain's stellar.toml
+(SEP-1) lists the account. Each entry in `/v1/reporters` carries the result as
+`anchor`, with status `verified`, `not_listed`, `no_home_domain` or `error`, or
+`null` before the first check. Results are refreshed once per `TOML_INTERVAL`,
+and an unreadable stellar.toml is tried again after 15 minutes. Anchors do not
+change coverage.
+
 ### Replaying a ledger range
 
 Re-ingest a range from the RPC without deleting anything. Rows are keyed by

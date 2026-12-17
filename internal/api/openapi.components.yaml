@@ -137,6 +137,31 @@ schemas:
               type: string
           required: [sac, report_as_of, disputer, hold_until_ledger, opened_ledger, opened_at, tx_hash]
     required: [address, locked, unlock_ledger, as_of_ledger, disputes]
+  ReporterAnchor:
+    type: [object, "null"]
+    description: >
+      Whether the reporter's account and a domain name each other: the
+      account's on-chain home_domain points at the domain, and ACCOUNTS in the
+      domain's stellar.toml (SEP-1) lists the account. null until it is checked.
+    properties:
+      status:
+        type: string
+        enum: [verified, not_listed, no_home_domain, error]
+        description: >
+          verified when both directions hold; not_listed when the domain's
+          stellar.toml does not list the account; no_home_domain when the
+          account names no domain; error when the stellar.toml could not be read
+      home_domain:
+        type: string
+        description: Domain the account names, empty when there is none or it is not a valid host name
+      checked_at:
+        type: string
+        format: date-time
+      verified_at:
+        type: [string, "null"]
+        format: date-time
+        description: Last successful verification of this home_domain, kept when a later check fails
+    required: [status, home_domain, checked_at, verified_at]
   Supply:
     type: object
     properties:
@@ -319,6 +344,8 @@ schemas:
   Reporter:
     type: object
     properties:
+      anchor:
+        $ref: '#/components/schemas/ReporterAnchor'
       role:
         type: string
         example: "auditor"

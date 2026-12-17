@@ -309,6 +309,19 @@ func run(cfg config.Config, loggers *componentLoggers) error {
 		})
 	}
 
+	// Checks every minute; a new or changed registration is verified on the
+	// next pass, the rest once per TOML_INTERVAL.
+	anchorLog := loggers.worker.With("job", "anchors")
+	anchorVerifier := &worker.AnchorVerifier{
+		Horizon: hz,
+		Fetcher: worker.NewAnchorFetcher(),
+		Store:   db,
+		MaxAge:  cfg.TomlInterval,
+		Log:     anchorLog,
+		Now:     time.Now,
+	}
+	jobs.startEvery(ctx, "anchors", time.Minute, anchorLog, anchorVerifier.Run)
+
 	if cfg.PostingEnabled() {
 		signer, err := keypair.ParseFull(cfg.PosterSecret)
 		if err != nil {

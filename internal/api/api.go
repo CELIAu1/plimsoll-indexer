@@ -362,6 +362,8 @@ type reporterJSON struct {
 	Role string `json:"role"`
 	// Tier is null for a reporter who has never posted a reserve report.
 	Tier *string `json:"tier"`
+	// Anchor is the last stellar.toml verification; null until the first one.
+	Anchor *coverage.ReporterAnchor `json:"anchor"`
 	coverage.Reporter
 }
 
@@ -1565,6 +1567,10 @@ func (s *Server) reporters(w http.ResponseWriter, r *http.Request) {
 	out := make([]reporterJSON, 0, len(page))
 	for _, rep := range page {
 		out = append(out, toReporter(rep))
+	}
+	if err := s.attachAnchors(r.Context(), out); err != nil {
+		s.fail(w, err)
+		return
 	}
 	body := map[string]any{"reporters": out}
 	if next != nil {
