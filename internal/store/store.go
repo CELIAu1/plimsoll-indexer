@@ -423,6 +423,12 @@ func applyEvent(ctx context.Context, tx pgx.Tx, ev any) (bool, error) {
 		tag, err = applyReportDisputed(ctx, tx, e)
 	case soroban.DisputeResolved:
 		tag, err = applyDisputeResolved(ctx, tx, e)
+	case soroban.AssetGroupSet:
+		tag, err = applyAssetGroupSet(ctx, tx, e)
+	case soroban.AssetGroupRemoved:
+		tag, err = applyAssetGroupRemoved(ctx, tx, e)
+	case soroban.GroupCoverageUpdated:
+		tag, err = applyGroupCoverage(ctx, tx, e)
 	case soroban.AssetListed:
 		tag, err = tx.Exec(ctx, `
 			INSERT INTO assets (sac, code, issuer, listed_ledger, listed_at, event_id)

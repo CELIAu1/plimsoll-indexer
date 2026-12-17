@@ -37,6 +37,9 @@ internal/api/           HTTP handlers (Go 1.22 mux patterns)
 | `reserve_posted` | sym, sac, tier u32 | amount i128, as_of u64, reporter, doc_hash bytes, doc_uri string, proof_hash bytes? |
 | `report_disputed` | sym, sac, as_of u64 | disputer, hold_until_ledger u32 |
 | `dispute_resolved` | sym, sac, as_of u64 | — |
+| `asset_group_set` (provisional) | sym, group | members vec<address>, min_coverage_bps u32 |
+| `asset_group_removed` (provisional) | sym, group | — |
+| `group_coverage_updated` (provisional) | sym, group | coverage_bps u32, covered bool |
 | `reporter_set` | sym, reporter | role u32, name string |
 | `reporter_metadata_updated` | sym, reporter | name symbol?, website_uri string?, contact_hash bytes? |
 | `reporter_revoked` | sym, reporter | — |
