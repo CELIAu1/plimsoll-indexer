@@ -162,6 +162,34 @@ schemas:
         format: date-time
         description: Last successful verification of this home_domain, kept when a later check fails
     required: [status, home_domain, checked_at, verified_at]
+  ReserveProof:
+    type: object
+    properties:
+      sac:
+        type: string
+      proof_hash:
+        type: string
+        description: Merkle root of the reserve evidence, 32 bytes in hex
+      tier:
+        type: string
+        enum: [transcribed, issuer_signed, auditor_signed]
+      reporter:
+        type: string
+      as_of:
+        type: string
+        format: date-time
+      doc_hash:
+        type: string
+      doc_uri:
+        type: string
+      posted_ledger:
+        type: integer
+      posted_at:
+        type: string
+        format: date-time
+      tx_hash:
+        type: string
+    required: [sac, proof_hash, tier, reporter, as_of, doc_hash, doc_uri, posted_ledger, posted_at, tx_hash]
   Supply:
     type: object
     properties:

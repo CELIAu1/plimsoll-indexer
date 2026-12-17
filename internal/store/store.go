@@ -512,6 +512,11 @@ func applyEvent(ctx context.Context, tx pgx.Tx, ev any) (bool, error) {
 	if err != nil {
 		return false, fmt.Errorf("apply %T: %w", ev, err)
 	}
+	if e, ok := ev.(soroban.ReservePosted); ok {
+		if err := saveProofHash(ctx, tx, e); err != nil {
+			return false, err
+		}
+	}
 	return tag.RowsAffected() > 0, nil
 }
 

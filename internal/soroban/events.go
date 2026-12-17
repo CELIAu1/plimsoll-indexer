@@ -58,6 +58,9 @@ type ReservePosted struct {
 	Reporter string
 	DocHash  string
 	DocURI   string
+	// ProofHash is the merkle root of the reserve evidence, nil when the report
+	// carries none.
+	ProofHash *string
 }
 
 type ReporterSet struct {
@@ -141,6 +144,7 @@ func Decode(e protocol.EventInfo) (any, error) {
 		out.Reporter = d.addr(f, "reporter")
 		out.DocHash = d.hex(f, "doc_hash")
 		out.DocURI = d.str(f, "doc_uri")
+		out.ProofHash = proofHash(meta.ID, f)
 		return out, d.wrap(e.ID, name)
 	case EventReporterSet:
 		f := d.fields(value)

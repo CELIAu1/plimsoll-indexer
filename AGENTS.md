@@ -34,7 +34,7 @@ internal/api/           HTTP handlers (Go 1.22 mux patterns)
 | --- | --- | --- |
 | `asset_listed` | sym, sac | code, issuer |
 | `supply_posted` | sym, sac | amount i128, ledger u32, breakdown_hash bytes, poster |
-| `reserve_posted` | sym, sac, tier u32 | amount i128, as_of u64, reporter, doc_hash bytes, doc_uri string |
+| `reserve_posted` | sym, sac, tier u32 | amount i128, as_of u64, reporter, doc_hash bytes, doc_uri string, proof_hash bytes? |
 | `report_disputed` | sym, sac, as_of u64 | disputer, hold_until_ledger u32 |
 | `dispute_resolved` | sym, sac, as_of u64 | — |
 | `reporter_set` | sym, reporter | role u32, name string |

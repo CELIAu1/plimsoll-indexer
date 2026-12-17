@@ -227,6 +227,38 @@ responses:
 		},
 		{
 			Method:  "GET",
+			Pattern: "/v1/assets/{sac}/proof",
+			Handle:  (*Server).reserveProof,
+			Doc: `
+summary: Get the latest merkle reserve proof hash of an asset
+description: >
+  The merkle root of reserve evidence attached to the asset's most recent
+  report, by as_of, that carries one, with the report it belongs to. A newer
+  report without a proof does not hide it, so compare as_of before relying on
+  it. The hash is served as the reporter posted it; the indexer does not verify
+  the evidence behind it.
+operationId: getReserveProof
+parameters:
+  - $ref: '#/components/parameters/SAC'
+  - $ref: '#/components/parameters/MinTier'
+responses:
+  '200':
+    description: Latest proof hash
+    content:
+      application/json:
+        schema:
+          $ref: '#/components/schemas/ReserveProof'
+  '400':
+    $ref: '#/components/responses/InvalidRequest'
+  '404':
+    description: The asset is not listed (asset_not_listed), or no report at this tier carries a proof (proof_not_found)
+    content:
+      application/json:
+        schema:
+          $ref: '#/components/schemas/ErrorResponse'`,
+		},
+		{
+			Method:  "GET",
 			Pattern: "/v1/reporters/{address}/stake-lock",
 			Handle:  (*Server).stakeLock,
 			Doc: `
